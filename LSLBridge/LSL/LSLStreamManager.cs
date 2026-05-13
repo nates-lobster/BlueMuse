@@ -17,7 +17,7 @@ namespace LSLBridge.LSL
         private readonly Action<int> streamCountSetter;
         private AppServiceConnection lslStreamService;
         private readonly Timer keepAliveTimer;
-        private DateTime lastMessageTime = DateTime.UtcNow;
+        private DateTime lastMessageTime = DateTime.MinValue;
 
         public LSLStreamManager(ObservableCollection<LSLStream> streams, Action<int> streamCounterSetter)
         {
@@ -45,21 +45,13 @@ namespace LSLBridge.LSL
             // The main application should send a "keep alive" message every 1000ms.
             if (lastMessageTime != DateTime.MinValue && (DateTime.UtcNow - lastMessageTime).TotalMilliseconds > 5000)
             {
-                Log.Information("Closing LSL bridge (timeout - no messages from BlueMuse).");
                 CloseBridge();
             }
         }
 
         private void CloseBridge()
         {
-            lslStreamService.RequestReceived -= LSLService_RequestReceived;
-            lslStreamService.Dispose();
-            foreach (var stream in streams.ToList())
-            {
-                streams.Remove(stream);
-                stream.Dispose();
-            }
-            System.Windows.Application.Current.Dispatcher.Invoke(() => System.Windows.Application.Current.Shutdown());
+            System.Diagnostics.Process.GetCurrentProcess().Kill();
         }
 
         private void LSLService_RequestReceived(AppServiceConnection sender, AppServiceRequestReceivedEventArgs args)

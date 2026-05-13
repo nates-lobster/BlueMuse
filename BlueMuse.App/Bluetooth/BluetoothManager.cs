@@ -70,7 +70,7 @@ namespace BlueMuse.Bluetooth
             // Added, Updated and Removed are required to get all nearby devices
             museDeviceWatcher.Added += DeviceWatcher_Added;
             museDeviceWatcher.Updated += DeviceWatcher_Updated;
-            museDeviceWatcher.Removed += DeviceWatcher_Removed;
+            //museDeviceWatcher.Removed += DeviceWatcher_Removed;
 
             // EnumerationCompleted and Stopped are optional to implement.
             museDeviceWatcher.EnumerationCompleted += MuseDeviceWatcher_EnumerationCompleted;
@@ -84,16 +84,10 @@ namespace BlueMuse.Bluetooth
         {
             if (museDeviceWatcher.Status != DeviceWatcherStatus.Stopped && museDeviceWatcher.Status != DeviceWatcherStatus.Stopping)
             {
-                for(int i = Muses.Count - 1; i >= 0; i--)
+                foreach (var muse in Muses)
                 {
-                    var muse = Muses[i];
                     if (!muse.IsStreaming)
                     {
-                        // Remove event handler and dispose.
-                        if (muse.Device != null)
-                        {
-                            muse.Device.ConnectionStatusChanged -= Device_ConnectionStatusChanged;
-                        }
                         Muses.Remove(muse);
                     }
                 }

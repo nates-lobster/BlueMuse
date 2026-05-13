@@ -21,13 +21,13 @@ namespace BlueMuse.Helpers
             }
             string hexStr = BitConverter.ToString(vals);
             string[] hexSplit = hexStr.Split('-');
-            var sb = new StringBuilder(hexSplit.Length * 8);
+            string bits = "";
             foreach (var hex in hexSplit)
             {
-                ushort longValue = Convert.ToUInt16("0x" + hex, 16);
-                sb.Append(Convert.ToString(longValue, 2).PadLeft(8, '0'));
+                string binary = Convert.ToString(Convert.ToInt32(hex, 16), 2).PadLeft(8, '0');
+                bits += binary;
             }
-            return sb.ToString();
+            return bits;
         }
 
         public static UInt16 ToUInt12(string binary, int offset = 0)
@@ -65,8 +65,13 @@ namespace BlueMuse.Helpers
 
         public static Int16 ToInt16(string binary, int offset = 0)
         {
-            UInt16 unsigned = ToUInt16(binary, offset);
-            return unchecked((Int16)unsigned);
+            Int16 value = 0;
+            for (int i = 0; i < BITS_INT16; i++)
+            {
+                if (binary[i + offset] == '1')
+                    value += Convert.ToInt16(Math.Pow(2, (BITS_INT16 - 1) - i));
+            }
+            return value;
         }
     }
 }

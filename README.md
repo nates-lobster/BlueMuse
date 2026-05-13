@@ -1,4 +1,12 @@
-# BlueMuse
+# BlueMuse (EXPERIMENTAL STABILITY PATCH)
+
+> [!WARNING]
+> **EXPERIMENTAL BUILD**: This fork contains aggressive stability patches and is currently in a "debug" state. 
+> You may encounter unexpected behavior or UI lags. The primary focus of this branch is resolving 
+> high-frequency Bluetooth polling issues and LSL stream freezes. Use with caution.
+
+---
+
 * Windows 10 app to stream data from Muse EEG headsets via LSL (Lab Streaming Layer).
 
 # Features

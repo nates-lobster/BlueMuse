@@ -17,7 +17,7 @@ namespace BlueMuse.AppService
         static AppServiceConnection connection;
         static BackgroundTaskDeferral deferral;
         static ConcurrentQueue<Tuple<string, ValueSet>> messages;
-        static SemaphoreSlim drainLock = new SemaphoreSlim(1, 1);
+
 
         static AppServiceManager()
         {
@@ -47,21 +47,13 @@ namespace BlueMuse.AppService
 
         static async Task DrainQueueAsync()
         {
-            if (!await drainLock.WaitAsync(0)) return; // Already draining, skip.
-            try
+            while ((connection != null) && !messages.IsEmpty)
             {
-                while ((connection != null) && !messages.IsEmpty)
+                Tuple<string, ValueSet> message;
+                if (messages.TryDequeue(out message))
                 {
-                    Tuple<string, ValueSet> message;
-                    if (messages.TryDequeue(out message))
-                    {
-                        await SendMessageInternalAsync(message.Item1, message.Item2);
-                    }
+                    await SendMessageInternalAsync(message.Item1, message.Item2);
                 }
-            }
-            finally
-            {
-                drainLock.Release();
             }
         }
 

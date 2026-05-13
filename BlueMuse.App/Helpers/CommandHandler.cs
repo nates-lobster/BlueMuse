@@ -18,6 +18,12 @@ namespace BlueMuse.Helpers
         {
             actionWithParam = action;
             this.canExecute = canExecute;
+            this.CanExecuteChanged += CommandHandler_CanExecuteChanged;
+        }
+
+        private void CommandHandler_CanExecuteChanged(object sender, EventArgs e)
+        {
+            throw new NotImplementedException();
         }
 
         public CommandHandler(Action action, bool canExecute)

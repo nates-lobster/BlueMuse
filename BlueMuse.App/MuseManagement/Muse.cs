@@ -1212,29 +1212,19 @@ namespace BlueMuse.MuseManagement
                             eegSampleBuffer.Remove(museTimestamp);
                     }
 
-                    // Cleanup broken samples - snapshot under lock to avoid race conditions.
-                    List<KeyValuePair<ushort, MuseEEGSamples>> toFlush;
-                    lock (eegSampleBuffer)
+                    foreach (var x in eegSampleBuffer.Where(x => (DateTimeOffset.UtcNow - x.Value.CreatedAt).TotalMilliseconds > Constants.MUSE_EEG_FLUSH_THRESHOLD_MILLIS).OrderBy(x => x.Value.BaseTimestamp).ToList())
                     {
-                        toFlush = eegSampleBuffer.Where(x =>
-                            (DateTimeOffset.UtcNow - x.Value.CreatedAt).TotalMilliseconds > Constants.MUSE_EEG_FLUSH_THRESHOLD_MILLIS)
-                                .OrderBy(x => x.Value.BaseTimestamp)
-                                .ToList();
-                        foreach (var kv in toFlush)
-                            eegSampleBuffer.Remove(kv.Key);
-                    }
-                    foreach (var sample in toFlush)
-                    {
-                        var channelData = sample.Value.ChannelData;
-                        if (channelData.Count != eegChannelCount)
+                        eegSampleBuffer.Remove(x.Key);
+                        var sample = x.Value;
+                        if (sample.ChannelData.Count != eegChannelCount)
                         {
-                            var missingChannels = eegGattChannelUUIDs.Where(x => !channelData.ContainsKey(x));
+                            var missingChannels = eegGattChannelUUIDs.Where(y => !sample.ChannelData.ContainsKey(y));
                             foreach (var channel in missingChannels)
                             {
-                                channelData.Add(channel, Constants.MUSE_EEG_BACKFILL);
+                                sample.ChannelData.Add(channel, Constants.MUSE_EEG_BACKFILL);
                             }
                         }
-                        await LSLPushEEGChunk(sample.Value);
+                        await LSLPushEEGChunk(sample);
                     }
                 }
                 catch (Exception ex)
